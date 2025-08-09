@@ -41,7 +41,7 @@ Directory structure:
 
 There are 2 ways people usually code a HTTP handler.
 
-#### Gigantic `App`
+#### 1. Gigantic `App`
 
 The first one is by using single master object, usually called `App`. This `App` object contains database connections, configuration object, and many more.
 
@@ -67,7 +67,7 @@ func (a *App) HandleCreateUser(c *gin.Context) {
 
 **CONS**: All handlers gets all dependencies, whether they use it or not. For example, `HandleCreateUser` may only need to access a `DBNumberOne` & `Config`. The rest of the injected dependencies? You don't need them, but you can still access them regardless, this can create access violation across multiple business domains. Though, this is irrelevant if your codebase is properly "reviewed" by your code reviewer, preventing "unnecessary" access to a dependencies & ensuring isolations.
 
-#### Handler Closure
+#### 2. Handler Closure
 
 The second approach (which is used by this template), utilizes a function closure (yes, Golang understands function closure, much like in Javascript), and you get the proper parameter values when the closure / function callback is called.
 
