@@ -1,0 +1,5 @@
+server:
+  address: localhost:12000
+  logfile: log/server.log
+  mode: development
+  timeout_seconds: 15
