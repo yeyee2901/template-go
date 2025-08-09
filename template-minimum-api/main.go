@@ -37,7 +37,7 @@ func main() {
 
 	registerRoutes(ginEngine)
 
-	// NOTE: optionally set swagger
+	// NOTE: optionally set swagger if running on dev mode
 	if gin.Mode() != gin.ReleaseMode {
 		setupSwagger(cfg.Server.Address, ginEngine, docs.SwaggerInfo)
 	}
