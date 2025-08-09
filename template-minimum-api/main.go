@@ -19,7 +19,7 @@ import (
 	"github.com/swaggo/swag"
 )
 
-// @title Gateway SNAP B2B2C API
+// @title Gateway Template API
 // @version 1.0
 // @BasePath /
 // @description.markdown
