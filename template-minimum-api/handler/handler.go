@@ -6,6 +6,11 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// CheckHealth gin handler
+//
+// @Summary Check health of the server
+// @Tags Health
+// @Router /health [get]
 func CheckHealth(e *gin.Engine) gin.HandlerFunc {
 	return func(ctx *gin.Context) {
 		routes := e.Routes()

@@ -1,17 +1,28 @@
 package main
 
 import (
-	"fmt"
 	"log/slog"
 	"net/http"
 	"os"
 	"time"
 
+	"templateminimum/config"
+	"templateminimum/docs"
+	"templateminimum/handler"
+	"templateminimum/middleware"
+
 	"github.com/gin-gonic/gin"
 	"gopkg.in/natefinch/lumberjack.v2"
-	"templateminimum/config"
-	"templateminimum/handler"
+
+	swaggerFiles "github.com/swaggo/files"
+	ginSwagger "github.com/swaggo/gin-swagger"
+	"github.com/swaggo/swag"
 )
+
+// @title Gateway SNAP B2B2C API
+// @version 1.0
+// @BasePath /
+// @description.markdown
 
 func main() {
 	cfg := setupConfigFile()
@@ -20,29 +31,18 @@ func main() {
 	ginEngine := gin.New()
 	ginEngine.HandleMethodNotAllowed = true
 
-	// add custom recovery to log
-	ginEngine.Use(gin.CustomRecovery(func(c *gin.Context, err any) {
-		slog.Error("FATAL ERROR",
-			slog.String("error", fmt.Sprintf("fatal: %v", err)),
-		)
+	// MIDDLEWARES ----
+	ginEngine.Use(middleware.PanicRecovery())
+	// MIDDLEWARES ----
 
-		// if not aborted yet, abort it to prevent further handler calls
-		if !c.IsAborted() {
-			c.Abort()
-		}
-
-		// only write body if not yet written
-		if !c.Writer.Written() {
-			c.JSON(http.StatusInternalServerError, gin.H{
-				"code":    "internal",
-				"message": "internal server error",
-			})
-		}
-	}))
-
-	// populate the routes
 	registerRoutes(ginEngine)
 
+	// NOTE: optionally set swagger
+	if !(gin.Mode() == gin.ReleaseMode) {
+		setupSwagger(cfg.Server.Address, ginEngine, docs.SwaggerInfo)
+	}
+
+	// NOTE: run the server
 	srv := http.Server{
 		Addr:              cfg.Server.Address,
 		Handler:           ginEngine,
@@ -82,4 +82,10 @@ func setupConfigFile() *config.Config {
 
 func registerRoutes(e *gin.Engine) {
 	e.GET("/health", handler.CheckHealth(e))
+}
+
+func setupSwagger(listenerAddr string, e *gin.Engine, swaggerInfo *swag.Spec) {
+	swaggerInfo.Host = listenerAddr
+	swaggerInfo.Schemes = []string{"http", "https"}
+	e.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
 }
