@@ -38,7 +38,7 @@ func main() {
 	registerRoutes(ginEngine)
 
 	// NOTE: optionally set swagger
-	if !(gin.Mode() == gin.ReleaseMode) {
+	if gin.Mode() != gin.ReleaseMode {
 		setupSwagger(cfg.Server.Address, ginEngine, docs.SwaggerInfo)
 	}
 
@@ -63,14 +63,19 @@ func main() {
 func setupConfigFile() *config.Config {
 	cfg := config.MustLoadConfig("config/config.yaml")
 
+	if cfg.Server.Mode == "production" {
+		gin.SetMode(gin.ReleaseMode)
+	}
+
 	lj := lumberjack.Logger{
 		Filename:  cfg.Server.Logfile,
 		MaxAge:    7,
 		LocalTime: true,
 		Compress:  true,
 	}
+
 	level := slog.LevelDebug
-	if cfg.Server.Mode == "production" {
+	if gin.Mode() == gin.ReleaseMode {
 		level = slog.LevelInfo
 	}
 
@@ -82,6 +87,7 @@ func setupConfigFile() *config.Config {
 
 func registerRoutes(e *gin.Engine) {
 	e.GET("/health", handler.CheckHealth(e))
+	e.POST("/greet", handler.Greet("Moshi moshi"))
 }
 
 func setupSwagger(listenerAddr string, e *gin.Engine, swaggerInfo *swag.Spec) {
